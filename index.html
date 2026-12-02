@@ -28,6 +28,16 @@ button{border:0;border-radius:13px;padding:15px 16px;font:inherit;font-size:16px
 .actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .hint{font-size:13px;line-height:1.45}
 #status{font-size:14px;min-height:20px}
+ .date-actions{
+  display:grid;
+  grid-template-columns:1fr auto;
+  gap:10px;
+  align-items:center;
+}
+
+.date-actions input{
+  margin:8px 0 12px;
+}
 </style>
 </head>
 <body>
@@ -61,8 +71,14 @@ button{border:0;border-radius:13px;padding:15px 16px;font:inherit;font-size:16px
 
 <section class="panel">
 <div class="topline">
-<strong>Actividades de hoy</strong>
+<strong>Actividades del día</strong>
 <span class="count" id="count">0 registros</span>
+</div>
+
+<label for="selectedDate" class="muted">Selecciona la jornada:</label>
+<div class="date-actions">
+  <input id="selectedDate" type="date">
+  <button class="secondary" id="todayButton" type="button">Hoy</button>
 </div>
 <div id="entries"></div>
 </section>
@@ -71,7 +87,7 @@ button{border:0;border-radius:13px;padding:15px 16px;font:inherit;font-size:16px
 <strong>Parte del día</strong>
 <p class="muted">Copia tus anotaciones para la aplicación de tu empresa.</p>
 <div class="actions">
-<button class="secondary" id="copy" type="button">Copiar parte</button>
+<button class="secondary" id="copy" type="button">Copiar jornada</button>
 <button class="secondary" id="share" type="button">Compartir</button>
 </div>
 </section>
@@ -127,8 +143,7 @@ async function cargar(){
  render();
 }
 
-function todayRecords(){
- let canal = null;
+let canal = null;
 
 function activarTiempoReal(){
   if(canal) db.removeChannel(canal);
@@ -145,26 +160,40 @@ function activarTiempoReal(){
     )
     .subscribe();
 }
- const hoy = dayKey(now());
- return records.filter(r=>r.fecha===hoy);
+
+function fechaSeleccionada(){
+  const valor = $("selectedDate").value;
+  return valor || dayKey(now());
+}
+
+function registrosSeleccionados(){
+  return records
+    .filter(r=>r.fecha===fechaSeleccionada())
+    .sort((a,b)=>a.hora.localeCompare(b.hora));
 }
 
 function render(){
- const list = todayRecords();
+ const list = registrosSeleccionados();
+
  $("count").textContent = `${list.length} ${list.length===1?"registro":"registros"}`;
  $("entries").innerHTML = "";
+
  if(!list.length){
-   $("entries").textContent = "Todavía no has apuntado ninguna actividad.";
+   $("entries").textContent = "No hay actividades registradas en esta fecha.";
    return;
  }
+
  list.forEach(r=>{
    const row = document.createElement("div");
    row.className = "entry";
+
    const time = document.createElement("span");
    time.className = "time";
    time.textContent = r.hora.slice(0,5);
+
    const desc = document.createElement("span");
    desc.textContent = r.texto;
+
    row.append(time,desc);
    $("entries").appendChild(row);
  });
@@ -204,9 +233,15 @@ async function procesarDictado(){
 }
 
 function report(){
- const list = todayRecords();
- return `PARTE DE TRABAJO - ${dateLabel(now())}\n\n`+
-   (list.length ? list.map(r=>`${r.hora.slice(0,5)} - ${r.texto}`).join("\n") : "No hay actividades registradas.");
+ const list = registrosSeleccionados();
+
+ const fecha = fechaSeleccionada().split("-");
+ const fechaBonita = `${fecha[2]}/${fecha[1]}/${fecha[0]}`;
+
+ return `PARTE DE TRABAJO - ${fechaBonita}\n\n`+
+   (list.length
+     ? list.map(r=>`${r.hora.slice(0,5)} - ${r.texto}`).join("\n")
+     : "No hay actividades registradas.");
 }
 
 async function iniciarSesion(email,password){
@@ -219,9 +254,11 @@ async function iniciarSesion(email,password){
 async function preparar(user){
  $("loginPanel").hidden = true;
  $("app").hidden = false;
+ $("selectedDate").value = dayKey(now());
  try{
    await migrarRegistros(user.id);
    await cargar();
+   activarTiempoReal();
    await procesarDictado();
  }catch(e){
    mensaje("Error de sincronización: "+e.message);
@@ -245,7 +282,7 @@ $("logout").addEventListener("click",async()=>{
 $("copy").addEventListener("click",async()=>{
  try{
    await navigator.clipboard.writeText(report());
-   mensaje("Parte copiado. Ya puedes pegarlo.");
+mensaje("Jornada copiada. Ya puedes pegarla.");
  }catch(e){ mensaje("No se pudo copiar. Prueba Compartir."); }
 });
 
@@ -278,7 +315,15 @@ setInterval(()=>{
  }
 },10000);
 
+$("selectedDate").addEventListener("change",render);
+
+$("todayButton").addEventListener("click",()=>{
+  $("selectedDate").value = dayKey(now());
+  render();
+});
+ 
 })();
+ 
 </script>
 </body>
 </html>
