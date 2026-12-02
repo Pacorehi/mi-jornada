@@ -1,150 +1,252 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111827">
-  <title>Mi Jornada</title>
-  <link rel="manifest" href="manifest.json">
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <style>
-    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
-    * { box-sizing: border-box; }
-    body { margin: 0; background: #0b1220; color: #f8fafc; min-height: 100vh; }
-    main { width: min(100%, 620px); margin: auto; padding: max(24px, env(safe-area-inset-top)) 18px 32px; }
-    h1 { font-size: 30px; margin: 8px 0 4px; }
-    .sub { color: #9ca3af; margin: 0 0 24px; }
-    .panel { background: #172033; border: 1px solid #293449; border-radius: 18px; padding: 18px; margin: 16px 0; }
-    label { display: block; font-weight: 650; margin-bottom: 10px; }
-    textarea { width: 100%; min-height: 118px; resize: vertical; border-radius: 12px; border: 1px solid #475569; background: #0f172a; color: white; padding: 14px; font: inherit; font-size: 17px; line-height: 1.4; }
-    textarea::placeholder { color: #94a3b8; }
-    button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .primary { width: 100%; background: #22c55e; color: #052e16; margin-top: 12px; }
-    .secondary { background: #334155; color: #f8fafc; }
-    .danger { background: #7f1d1d; color: #fee2e2; }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .entry { padding: 13px 0; border-bottom: 1px solid #334155; }
-    .entry:last-child { border-bottom: 0; }
-    .time { color: #86efac; font-weight: 750; font-variant-numeric: tabular-nums; margin-right: 10px; white-space: nowrap; }
-    .entrytext { overflow-wrap: anywhere; }
-    .muted { color: #94a3b8; font-size: 14px; }
-    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    .count { color:#cbd5e1; font-size:14px; }
-    #empty { color:#94a3b8; text-align:center; padding:18px 0 8px; }
-    .hint { color:#94a3b8; font-size:13px; line-height:1.45; margin:10px 2px 0; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Mi Jornada</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#f8fafc;min-height:100vh}
+main{width:min(100%,620px);margin:auto;padding:24px 18px 32px}
+h1{font-size:30px;margin:8px 0 4px}
+.sub,.muted,.hint{color:#94a3b8}
+.panel{background:#172033;border:1px solid #293449;border-radius:18px;padding:18px;margin:16px 0}
+input,textarea{width:100%;border-radius:12px;border:1px solid #475569;background:#0f172a;color:white;padding:14px;font:inherit;font-size:16px;margin:8px 0 12px}
+textarea{min-height:100px}
+button{border:0;border-radius:13px;padding:15px 16px;font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.primary{width:100%;background:#22c55e;color:#052e16;margin-top:8px}
+.secondary{background:#334155;color:white}
+.danger{background:#7f1d1d;color:white}
+.entry{padding:13px 0;border-bottom:1px solid #334155;line-height:1.5}
+.time{color:#86efac;font-weight:750;margin-right:10px;white-space:nowrap}
+.topline{display:flex;justify-content:space-between;gap:12px}
+.count{color:#cbd5e1;font-size:14px}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.hint{font-size:13px;line-height:1.45}
+#status{font-size:14px;min-height:20px}
+</style>
 </head>
 <body>
 <main>
-  <h1>Mi Jornada</h1>
-  <p class="sub" id="today"></p>
+<h1>Mi Jornada</h1>
+<p class="sub" id="today"></p>
 
-  <section class="panel">
-    <label for="task">¿Qué estás haciendo?</label>
-    <textarea id="task" placeholder="Pulsa aquí y dicta: «Replanteo de puntos de luz en la segunda planta…»"></textarea>
-    <button class="primary" id="save">Guardar actividad</button>
-    <p class="hint">En el iPhone, toca el cuadro de texto y pulsa el micrófono del teclado para dictar. Después pulsa «Guardar actividad».</p>
-  </section>
+<section class="panel" id="loginPanel">
+<strong>Acceso a Mi Jornada</strong>
+<p class="muted">Inicia sesión para acceder a tus actividades.</p>
+<form id="loginForm">
+<label for="email">Correo electrónico</label>
+<input id="email" type="email" autocomplete="username" required>
+<label for="password">Contraseña</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button class="primary" type="submit">Iniciar sesión</button>
+</form>
+<p id="loginStatus" class="hint"></p>
+</section>
 
-  <section class="panel">
-    <div class="topline">
-      <strong>Actividades de hoy</strong>
-      <span class="count" id="count">0 registros</span>
-    </div>
-    <div id="entries"><div id="empty">Todavía no has apuntado ninguna actividad.</div></div>
-  </section>
+<div id="app" hidden>
+<section class="panel">
+<div class="topline">
+<strong>¿Qué estás haciendo?</strong>
+<button class="secondary" id="logout" type="button">Salir</button>
+</div>
+<textarea id="task" placeholder="Dicta o escribe tu actividad..."></textarea>
+<button class="primary" id="save" type="button">Guardar actividad</button>
+<p class="hint">Puedes dictar con el micrófono del teclado o utilizar Siri.</p>
+</section>
 
-  <section class="panel">
-    <strong>Parte del día</strong>
-    <p class="muted">Copia todas las anotaciones para pegarlas en la aplicación de tu empresa.</p>
-    <div class="actions">
-      <button class="secondary" id="copy">Copiar parte</button>
-      <button class="secondary" id="share">Compartir</button>
-    </div>
-    <p class="hint" id="status" aria-live="polite"></p>
-  </section>
+<section class="panel">
+<div class="topline">
+<strong>Actividades de hoy</strong>
+<span class="count" id="count">0 registros</span>
+</div>
+<div id="entries"></div>
+</section>
+
+<section class="panel">
+<strong>Parte del día</strong>
+<p class="muted">Copia tus anotaciones para la aplicación de tu empresa.</p>
+<div class="actions">
+<button class="secondary" id="copy" type="button">Copiar parte</button>
+<button class="secondary" id="share" type="button">Compartir</button>
+</div>
+</section>
+</div>
+<p id="status"></p>
 </main>
+
 <script>
 (() => {
-  const KEY = "mi-jornada-registros-v1";
-  const $ = id => document.getElementById(id);
-  const pad = n => String(n).padStart(2, "0");
-  const now = () => new Date();
-  const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  const dateLabel = d => d.toLocaleDateString("es-ES", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
-  let records = [];
-  try { records = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { records = []; }
+const URL_SUPABASE = "https://asrgvzijuimctyqwsecf.supabase.co";
+const CLAVE_PUBLICA = "sb_publishable_QIWWwFCpBbdz-eXuoMSooA_6MxMmcRN";
+const db = window.supabase.createClient(URL_SUPABASE, CLAVE_PUBLICA);
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const now = () => new Date();
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dateLabel = d => d.toLocaleDateString("es-ES",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
+let records = [];
+let procesandoActividad = false;
 
-  $("today").textContent = dateLabel(now());
-  function todayRecords() { return records.filter(r => r.day === dayKey(now())).sort((a,b) => a.timestamp-b.timestamp); }
-  function persist() { localStorage.setItem(KEY, JSON.stringify(records)); }
-  function render() {
-    const list = todayRecords();
-    $("count").textContent = `${list.length} ${list.length === 1 ? "registro" : "registros"}`;
-    $("entries").innerHTML = "";
-    if (!list.length) {
-      const empty = document.createElement("div");
-      empty.id = "empty"; empty.textContent = "Todavía no has apuntado ninguna actividad.";
-      $("entries").appendChild(empty); return;
-    }
-    list.forEach(r => {
-      const row = document.createElement("div"); row.className = "entry";
-      const time = document.createElement("span"); time.className = "time";
-      time.textContent = r.time;
-      const desc = document.createElement("span"); desc.className = "entrytext";
-      desc.textContent = r.text;
-      row.append(time, desc); $("entries").appendChild(row);
-    });
-  }
-  $("save").addEventListener("click", () => {
-    const text = $("task").value.trim();
-    if (!text) { $("status").textContent = "Primero dicta o escribe una actividad."; $("task").focus(); return; }
-    const d = now();
-    records.push({ timestamp: d.getTime(), day: dayKey(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, text });
-    persist(); $("task").value = ""; render();
-    $("status").textContent = "Actividad guardada.";
-    window.scrollTo({top: 0, behavior: "smooth"});
-  });
-  function report() {
-    const list = todayRecords();
-    return `PARTE DE TRABAJO - ${dateLabel(now())}\n\n` +
-      (list.length ? list.map(r => `${r.time} - ${r.text}`).join("\n") : "No hay actividades registradas.");
-  }
-  $("copy").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(report());
-      $("status").textContent = "Parte copiado. Ya puedes pegarlo en la aplicación de tu empresa.";
-    } catch {
-      $("status").textContent = "No se pudo copiar automáticamente. Prueba el botón Compartir.";
-    }
-  });
-  $("share").addEventListener("click", async () => {
-    const text = report();
-    if (navigator.share) {
-      try { await navigator.share({ title: "Parte de trabajo", text }); } catch {}
-    } else {
-      $("status").textContent = "La opción Compartir no está disponible en este navegador. Usa Copiar parte.";
-    }
-  });
-  const params = new URLSearchParams(window.location.search);
-  const actividad = params.get("actividad");
+$("today").textContent = dateLabel(now());
 
-  if (actividad && actividad.trim()) {
-    const d = now();
-    records.push({
-      timestamp: d.getTime(),
-      day: dayKey(d),
-      time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-      text: actividad.trim()
-    });
-    persist();
-    window.history.replaceState({}, "", window.location.pathname);
-  }
+function mensaje(texto){ $("status").textContent = texto; }
+function horaActual(d){ return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 
-  render();
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-  }
+async function migrarRegistros(userId){
+ const marca = "mi-jornada-migrado-v1";
+ if(localStorage.getItem(marca)) return;
+
+ let antiguos = [];
+ try { antiguos = JSON.parse(localStorage.getItem("mi-jornada-registros-v1") || "[]"); }
+ catch(e){ antiguos = []; }
+
+ if(antiguos.length){
+   const filas = antiguos.map(r => ({
+     user_id:userId,
+     fecha:r.day,
+     hora:r.time,
+     texto:r.text
+   }));
+   const {error} = await db.from("actividades").insert(filas);
+   if(error) throw error;
+ }
+ localStorage.setItem(marca,"si");
+}
+
+async function cargar(){
+ const {data,error} = await db.from("actividades")
+   .select("id,fecha,hora,texto,creado_en")
+   .order("creado_en",{ascending:true});
+ if(error){ mensaje("Error al cargar: "+error.message); return; }
+ records = data || [];
+ render();
+}
+
+function todayRecords(){
+ const hoy = dayKey(now());
+ return records.filter(r=>r.fecha===hoy);
+}
+
+function render(){
+ const list = todayRecords();
+ $("count").textContent = `${list.length} ${list.length===1?"registro":"registros"}`;
+ $("entries").innerHTML = "";
+ if(!list.length){
+   $("entries").textContent = "Todavía no has apuntado ninguna actividad.";
+   return;
+ }
+ list.forEach(r=>{
+   const row = document.createElement("div");
+   row.className = "entry";
+   const time = document.createElement("span");
+   time.className = "time";
+   time.textContent = r.hora.slice(0,5);
+   const desc = document.createElement("span");
+   desc.textContent = r.texto;
+   row.append(time,desc);
+   $("entries").appendChild(row);
+ });
+}
+
+async function guardar(texto){
+ texto = texto.trim();
+ if(!texto){ mensaje("No hay ninguna actividad para guardar."); return; }
+ const {data:{user}} = await db.auth.getUser();
+ if(!user){ mensaje("Inicia sesión primero."); return; }
+ const d = now();
+ const fila = {
+   user_id:user.id,
+   fecha:dayKey(d),
+   hora:horaActual(d),
+   texto:texto
+ };
+ const {error} = await db.from("actividades").insert(fila);
+ if(error){ mensaje("No se pudo guardar: "+error.message); return; }
+ $("task").value = "";
+ mensaje("Actividad guardada correctamente.");
+ await cargar();
+}
+
+async function procesarDictado(){
+ if(procesandoActividad) return;
+ const params = new URLSearchParams(location.search);
+ const actividad = params.get("actividad");
+ if(!actividad || !actividad.trim()) return;
+ procesandoActividad = true;
+ await guardar(actividad);
+ if(!$("status").textContent.startsWith("No se pudo guardar")){
+   history.replaceState({}, "", location.pathname);
+ }
+ procesandoActividad = false;
+}
+
+function report(){
+ const list = todayRecords();
+ return `PARTE DE TRABAJO - ${dateLabel(now())}\n\n`+
+   (list.length ? list.map(r=>`${r.hora.slice(0,5)} - ${r.texto}`).join("\n") : "No hay actividades registradas.");
+}
+
+async function iniciarSesion(email,password){
+ $("loginStatus").textContent = "Conectando...";
+ const {data,error} = await db.auth.signInWithPassword({email,password});
+ if(error){ $("loginStatus").textContent = "Error: "+error.message; return; }
+ await preparar(data.user);
+}
+
+async function preparar(user){
+ $("loginPanel").hidden = true;
+ $("app").hidden = false;
+ try{
+   await migrarRegistros(user.id);
+   await cargar();
+   await procesarDictado();
+ }catch(e){
+   mensaje("Error de sincronización: "+e.message);
+ }
+}
+
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ await iniciarSesion($("email").value.trim(),$("password").value);
+});
+
+$("save").addEventListener("click",()=>guardar($("task").value));
+
+$("logout").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ $("app").hidden = true;
+ $("loginPanel").hidden = false;
+ mensaje("Sesión cerrada.");
+});
+
+$("copy").addEventListener("click",async()=>{
+ try{
+   await navigator.clipboard.writeText(report());
+   mensaje("Parte copiado. Ya puedes pegarlo.");
+ }catch(e){ mensaje("No se pudo copiar. Prueba Compartir."); }
+});
+
+$("share").addEventListener("click",async()=>{
+ if(navigator.share){
+   try{ await navigator.share({title:"Parte de trabajo",text:report()}); }catch(e){}
+ }else{ mensaje("Compartir no está disponible en este navegador."); }
+});
+
+db.auth.getSession().then(async({data,error})=>{
+ if(error){ mensaje(error.message); return; }
+ if(data.session) await preparar(data.session.user);
+});
+
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN" && session && $("app").hidden){
+   preparar(session.user);
+ }
+});
 })();
 </script>
 </body>
