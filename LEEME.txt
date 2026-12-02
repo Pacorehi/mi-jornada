@@ -1,0 +1,20 @@
+MI JORNADA - primera versión
+
+Archivos:
+- index.html: aplicación
+- manifest.json: configuración para instalarla en la pantalla de inicio
+- sw.js: caché básica para abrirla sin conexión después de la primera carga
+
+IMPORTANTE:
+Esta versión usa el dictado integrado del teclado del iPhone. En Safari:
+1. Abre la aplicación.
+2. Toca el cuadro de texto.
+3. Pulsa el micrófono del teclado y dicta.
+4. Pulsa "Guardar actividad".
+
+La hora se registra al pulsar Guardar actividad.
+Los registros se guardan en el almacenamiento local del navegador de ese iPhone.
+No borres los datos de Safari ni la aplicación sin exportar antes tus registros.
+
+Para instalar como PWA, los archivos deben estar publicados en una dirección HTTPS.
+La forma más sencilla será publicarlos en GitHub Pages desde el PC con Windows.
