@@ -125,6 +125,21 @@
       $("status").textContent = "La opción Compartir no está disponible en este navegador. Usa Copiar parte.";
     }
   });
+  const params = new URLSearchParams(window.location.search);
+  const actividad = params.get("actividad");
+
+  if (actividad && actividad.trim()) {
+    const d = now();
+    records.push({
+      timestamp: d.getTime(),
+      day: dayKey(d),
+      time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
+      text: actividad.trim()
+    });
+    persist();
+    window.history.replaceState({}, "", window.location.pathname);
+  }
+
   render();
   if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
     window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
