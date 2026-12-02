@@ -242,11 +242,24 @@ db.auth.getSession().then(async({data,error})=>{
  if(data.session) await preparar(data.session.user);
 });
 
-db.auth.onAuthStateChange((event,session)=>{
+ db.auth.onAuthStateChange((event,session)=>{
  if(event==="SIGNED_IN" && session && $("app").hidden){
    preparar(session.user);
  }
 });
+
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden && !$("app").hidden){
+   cargar();
+ }
+});
+
+setInterval(()=>{
+ if(!document.hidden && !$("app").hidden){
+   cargar();
+ }
+},10000);
+
 })();
 </script>
 </body>
