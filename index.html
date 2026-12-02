@@ -1,120 +1,135 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111827">
-<title>Mi Jornada</title>
-<link rel="manifest" href="manifest.json">
-<style>
-*{box-sizing:border-box}
-body{margin:0;background:#0b1220;color:white;font-family:-apple-system,BlinkMacSystemFont,sans-serif}
-main{max-width:600px;margin:auto;padding:25px 18px}
-h1{font-size:30px;margin-bottom:5px}
-.muted{color:#94a3b8}
-.panel{background:#172033;border:1px solid #334155;border-radius:18px;padding:18px;margin:18px 0}
-textarea{width:100%;height:120px;background:#0f172a;color:white;border:1px solid #475569;border-radius:12px;padding:14px;font-size:17px}
-button{border:0;border-radius:12px;padding:16px;font-size:16px;font-weight:bold;cursor:pointer}
-.save{width:100%;background:#22c55e;color:#052e16;margin-top:12px}
-.copy{width:100%;background:#334155;color:white}
-.entry{padding:14px 0;border-bottom:1px solid #334155;line-height:1.5}
-.time{color:#86efac;font-weight:bold;margin-right:10px}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111827">
+  <title>Mi Jornada</title>
+  <link rel="manifest" href="manifest.json">
+  <style>
+    :root { color-scheme: dark; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #0b1220; color: #f8fafc; min-height: 100vh; }
+    main { width: min(100%, 620px); margin: auto; padding: max(24px, env(safe-area-inset-top)) 18px 32px; }
+    h1 { font-size: 30px; margin: 8px 0 4px; }
+    .sub { color: #9ca3af; margin: 0 0 24px; }
+    .panel { background: #172033; border: 1px solid #293449; border-radius: 18px; padding: 18px; margin: 16px 0; }
+    label { display: block; font-weight: 650; margin-bottom: 10px; }
+    textarea { width: 100%; min-height: 118px; resize: vertical; border-radius: 12px; border: 1px solid #475569; background: #0f172a; color: white; padding: 14px; font: inherit; font-size: 17px; line-height: 1.4; }
+    textarea::placeholder { color: #94a3b8; }
+    button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+    .primary { width: 100%; background: #22c55e; color: #052e16; margin-top: 12px; }
+    .secondary { background: #334155; color: #f8fafc; }
+    .danger { background: #7f1d1d; color: #fee2e2; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .entry { padding: 13px 0; border-bottom: 1px solid #334155; }
+    .entry:last-child { border-bottom: 0; }
+    .time { color: #86efac; font-weight: 750; font-variant-numeric: tabular-nums; margin-right: 10px; white-space: nowrap; }
+    .entrytext { overflow-wrap: anywhere; }
+    .muted { color: #94a3b8; font-size: 14px; }
+    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }
+    .count { color:#cbd5e1; font-size:14px; }
+    #empty { color:#94a3b8; text-align:center; padding:18px 0 8px; }
+    .hint { color:#94a3b8; font-size:13px; line-height:1.45; margin:10px 2px 0; }
+  </style>
 </head>
 <body>
 <main>
-<h1>Mi Jornada</h1>
-<p class="muted" id="fecha"></p>
+  <h1>Mi Jornada</h1>
+  <p class="sub" id="today"></p>
 
-<section class="panel">
-<strong>¿Qué estás haciendo?</strong>
-<p class="muted">Pulsa el micrófono del teclado y habla.</p>
-<textarea id="tarea" placeholder="Describe tu actividad..."></textarea>
-<button class="save" onclick="guardar()">GUARDAR ACTIVIDAD</button>
-</section>
+  <section class="panel">
+    <label for="task">¿Qué estás haciendo?</label>
+    <textarea id="task" placeholder="Pulsa aquí y dicta: «Replanteo de puntos de luz en la segunda planta…»"></textarea>
+    <button class="primary" id="save">Guardar actividad</button>
+    <p class="hint">En el iPhone, toca el cuadro de texto y pulsa el micrófono del teclado para dictar. Después pulsa «Guardar actividad».</p>
+  </section>
 
-<section class="panel">
-<strong>Actividades de hoy</strong>
-<p class="muted" id="contador">0 registros</p>
-<div id="lista"></div>
-</section>
+  <section class="panel">
+    <div class="topline">
+      <strong>Actividades de hoy</strong>
+      <span class="count" id="count">0 registros</span>
+    </div>
+    <div id="entries"><div id="empty">Todavía no has apuntado ninguna actividad.</div></div>
+  </section>
 
-<section class="panel">
-<strong>Parte de trabajo</strong>
-<p class="muted">Copia todas tus anotaciones para la empresa.</p>
-<button class="copy" onclick="copiar()">COPIAR PARTE</button>
-<p id="mensaje" class="muted"></p>
-</section>
+  <section class="panel">
+    <strong>Parte del día</strong>
+    <p class="muted">Copia todas las anotaciones para pegarlas en la aplicación de tu empresa.</p>
+    <div class="actions">
+      <button class="secondary" id="copy">Copiar parte</button>
+      <button class="secondary" id="share">Compartir</button>
+    </div>
+    <p class="hint" id="status" aria-live="polite"></p>
+  </section>
 </main>
-
 <script>
-const clave="mi_jornada_registros";
-let registros=JSON.parse(localStorage.getItem(clave)||"[]");
+(() => {
+  const KEY = "mi-jornada-registros-v1";
+  const $ = id => document.getElementById(id);
+  const pad = n => String(n).padStart(2, "0");
+  const now = () => new Date();
+  const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+  const dateLabel = d => d.toLocaleDateString("es-ES", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+  let records = [];
+  try { records = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch { records = []; }
 
-function fechaActual(){
- return new Date().toLocaleDateString("es-ES");
-}
-function hoy(){
- return new Date().toLocaleDateString("es-ES");
-}
-document.getElementById("fecha").textContent=fechaActual();
-
-function guardar(){
- const campo=document.getElementById("tarea");
- const texto=campo.value.trim();
- if(!texto){alert("Primero dicta una actividad.");return;}
- const ahora=new Date();
- registros.push({
-  fecha:hoy(),
-  hora:ahora.toLocaleTimeString("es-ES",{hour:"2-digit",minute:"2-digit"}),
-  texto:texto
- });
- localStorage.setItem(clave,JSON.stringify(registros));
- campo.value="";
- mostrar();
- document.getElementById("mensaje").textContent="Actividad guardada.";
-}
-
-function mostrar(){
- const lista=document.getElementById("lista");
- const datos=registros.filter(r=>r.fecha===hoy());
- document.getElementById("contador").textContent=datos.length+" registros";
- lista.innerHTML="";
- if(datos.length===0){
-  lista.textContent="Todavía no hay actividades.";
-  return;
- }
- datos.forEach(r=>{
-  const fila=document.createElement("div");
-  fila.className="entry";
-  const hora=document.createElement("span");
-  hora.className="time";
-  hora.textContent=r.hora;
-  const texto=document.createElement("span");
-  texto.textContent=r.texto;
-  fila.append(hora,texto);
-  lista.appendChild(fila);
- });
-}
-
-async function copiar(){
- const datos=registros.filter(r=>r.fecha===hoy());
- let texto="PARTE DE TRABAJO - "+hoy()+"\n\n";
- texto+=datos.map(r=>r.hora+" - "+r.texto).join("\n");
- try{
-  await navigator.clipboard.writeText(texto);
-  document.getElementById("mensaje").textContent="Parte copiado. Ya puedes pegarlo.";
- }catch(e){
-  document.getElementById("mensaje").textContent="No se pudo copiar. Comprueba los permisos del navegador.";
- }
-}
-mostrar();
-</script>
-<script>
-if ("serviceWorker" in navigator) {
-  navigator.serviceWorker.register("./sw.js");
-}
+  $("today").textContent = dateLabel(now());
+  function todayRecords() { return records.filter(r => r.day === dayKey(now())).sort((a,b) => a.timestamp-b.timestamp); }
+  function persist() { localStorage.setItem(KEY, JSON.stringify(records)); }
+  function render() {
+    const list = todayRecords();
+    $("count").textContent = `${list.length} ${list.length === 1 ? "registro" : "registros"}`;
+    $("entries").innerHTML = "";
+    if (!list.length) {
+      const empty = document.createElement("div");
+      empty.id = "empty"; empty.textContent = "Todavía no has apuntado ninguna actividad.";
+      $("entries").appendChild(empty); return;
+    }
+    list.forEach(r => {
+      const row = document.createElement("div"); row.className = "entry";
+      const time = document.createElement("span"); time.className = "time";
+      time.textContent = r.time;
+      const desc = document.createElement("span"); desc.className = "entrytext";
+      desc.textContent = r.text;
+      row.append(time, desc); $("entries").appendChild(row);
+    });
+  }
+  $("save").addEventListener("click", () => {
+    const text = $("task").value.trim();
+    if (!text) { $("status").textContent = "Primero dicta o escribe una actividad."; $("task").focus(); return; }
+    const d = now();
+    records.push({ timestamp: d.getTime(), day: dayKey(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, text });
+    persist(); $("task").value = ""; render();
+    $("status").textContent = "Actividad guardada.";
+    window.scrollTo({top: 0, behavior: "smooth"});
+  });
+  function report() {
+    const list = todayRecords();
+    return `PARTE DE TRABAJO - ${dateLabel(now())}\n\n` +
+      (list.length ? list.map(r => `${r.time} - ${r.text}`).join("\n") : "No hay actividades registradas.");
+  }
+  $("copy").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(report());
+      $("status").textContent = "Parte copiado. Ya puedes pegarlo en la aplicación de tu empresa.";
+    } catch {
+      $("status").textContent = "No se pudo copiar automáticamente. Prueba el botón Compartir.";
+    }
+  });
+  $("share").addEventListener("click", async () => {
+    const text = report();
+    if (navigator.share) {
+      try { await navigator.share({ title: "Parte de trabajo", text }); } catch {}
+    } else {
+      $("status").textContent = "La opción Compartir no está disponible en este navegador. Usa Copiar parte.";
+    }
+  });
+  render();
+  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+    window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  }
+})();
 </script>
 </body>
 </html>
