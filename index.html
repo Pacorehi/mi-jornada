@@ -76,7 +76,8 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #status { font-size: 14px; min-height: 20px; }
 .date-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
-.date-actions input { margin: 8px 0 4px; width: 100%; min-width: 0; padding: 10px 12px; font-size: 14px; }
+.date-actions > div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.date-actions input { margin: 8px 0 4px; width: 100%; min-width: 0; max-width: 100%; padding: 10px 12px; font-size: 14px; box-sizing: border-box; }
 .date-actions button { width: auto; padding: 12px 16px; font-size: 15px; }
 
 /* Tabs */
@@ -422,13 +423,14 @@ db.auth.getSession().then(async({data,error})=>{
 });
 
 db.auth.onAuthStateChange((event,session)=>{
- if(event==="SIGNED_IN" && session && $("app").hidden){
-   preparar(session.user);
+ if(event==="SIGNED_IN" && session){
+   if($("app").hidden){ preparar(session.user); }
+   else { cargarActividades(); cargarPedidos(); procesarDictadoURL(); }
  }
 });
 
 document.addEventListener("visibilitychange",()=>{
- if(!document.hidden && !$("app").hidden){ cargarActividades(); cargarPedidos(); }
+ if(!document.hidden && !$("app").hidden){ cargarActividades(); cargarPedidos(); procesarDictadoURL(); }
 });
 
 setInterval(()=>{
