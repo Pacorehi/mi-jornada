@@ -76,7 +76,7 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #status { font-size: 14px; min-height: 20px; }
 .date-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
-.date-actions input { margin: 8px 0 4px; width: 100%; }
+.date-actions input { margin: 8px 0 4px; width: 100%; min-width: 0; padding: 10px 12px; font-size: 14px; }
 .date-actions button { width: auto; padding: 12px 16px; font-size: 15px; }
 
 /* Tabs */
@@ -625,18 +625,27 @@ async function procesarDictadoURL(){
   const actividad = params.get("actividad");
   const pedidosParam = params.get("pedidos");
 
-  // Limpiar la URL primero para evitar reprocesos si se recarga
+  if(!pedidosParam?.trim() && !actividad?.trim()){
+    return;
+  }
+
+  try {
+    if(pedidosParam && pedidosParam.trim()){
+      showPedidos();
+      await addPedidoSupabase(pedidosParam.trim());
+      $("status-pedidos").textContent = "✓ Pedido recibido desde atajo.";
+    } else if(actividad && actividad.trim()){
+      showTrabajo();
+      await guardarActividad(actividad.trim());
+    }
+  } catch(e){
+    console.error("Error procesando URL:", e);
+    return;
+  }
+
+  // Solo marcar como procesada DESPUÉS de insertar correctamente
   history.replaceState({}, "", location.pathname);
   urlProcesada = true;
-
-  if(pedidosParam && pedidosParam.trim()){
-    showPedidos();
-    await addPedidoSupabase(pedidosParam.trim());
-    $("status-pedidos").textContent = "✓ Pedido recibido desde atajo.";
-  } else if(actividad && actividad.trim()){
-    showTrabajo();
-    await guardarActividad(actividad.trim());
-  }
 }
 
 window.addEventListener("message", e => {
