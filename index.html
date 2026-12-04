@@ -1,473 +1,639 @@
 <!doctype html>
 <html lang="es">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#111827">
-  <title>Mi Jornada</title>
-  <link rel="manifest" href="manifest.json">
-  <style>
-    :root {
-      color-scheme: dark;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      --bg: #0b1220;
-      --surface: #172033;
-      --border: #293449;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --primary: #22c55e;
-      --primary-text: #052e16;
-      --secondary: #334155;
-      --secondary-text: #f8fafc;
-      --entry-border: #334155;
-      --datetime: #94a3b8;
-      --empty: #94a3b8;
-      --hint: #94a3b8;
-      --success: #86efac;
-      --input-bg: #0f172a;
-    }
-    [data-theme="light"] {
-      color-scheme: light;
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --border: #cbd5e1;
-      --text: #0f172a;
-      --muted: #64748b;
-      --primary: #16a34a;
-      --primary-text: #ffffff;
-      --secondary: #e2e8f0;
-      --secondary-text: #0f172a;
-      --entry-border: #cbd5e1;
-      --datetime: #64748b;
-      --empty: #64748b;
-      --hint: #64748b;
-      --success: #15803d;
-      --input-bg: #f1f5f9;
-    }
-    * { box-sizing: border-box; }
-    html, body { background: var(--bg); color: var(--text); min-height: 100vh; margin: 0; }
-    body { background: var(--bg); color: var(--text); }
-    main { width: min(100%, 620px); margin: auto; padding: max(24px, env(safe-area-inset-top)) 18px 32px; }
-    h1 { font-size: 30px; margin: 8px 0 4px; }
-    .sub { color: var(--muted); margin: 0 0 16px; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin: 16px 0; display: none; }
-    .panel.active { display: block; }
-    label { display: block; font-weight: 650; margin-bottom: 10px; color: var(--text); }
-    textarea { width: 100%; min-height: 118px; resize: vertical; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); padding: 14px; font: inherit; font-size: 17px; line-height: 1.4; }
-    textarea::placeholder { color: var(--muted); opacity: 0.7; }
-    button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
-    .primary { width: 100%; background: var(--primary); color: var(--primary-text); margin-top: 12px; }
-    .secondary { background: var(--secondary); color: var(--secondary-text); }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-    .entry { padding: 13px 0; border-bottom: 1px solid var(--entry-border); }
-    .entry:last-child { border-bottom: 0; }
-    .entry input[type="checkbox"] { margin-right: 10px; margin-top: -3px; }
-    .time { color: var(--success); font-weight: 750; font-variant-numeric: tabular-nums; margin-right: 10px; white-space: nowrap; }
-    .datetime { color: var(--datetime); font-size: 13px; margin-right: 12px; }
-    .entrytext { overflow-wrap: anywhere; }
-    .muted { color: var(--muted); font-size: 14px; }
-    .topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }
-    .count { color:#cbd5e1; font-size:14px; }
-    #empty { color:var(--empty); text-align:center; padding:18px 0 8px; }
-    .hint { color:var(--hint); font-size:13px; line-height:1.45; margin:10px 2px 0; }
-    .success { color: var(--success); font-weight: 600; margin-top: 8px; }
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#111827">
+<title>Mi Jornada</title>
+<link rel="manifest" href="manifest.json">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  color-scheme: dark;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --bg: #0b1220;
+  --surface: #172033;
+  --border: #293449;
+  --text: #f8fafc;
+  --muted: #94a3b8;
+  --primary: #22c55e;
+  --primary-text: #052e16;
+  --secondary: #334155;
+  --secondary-text: #f8fafc;
+  --entry-border: #334155;
+  --datetime: #94a3b8;
+  --empty: #94a3b8;
+  --hint: #94a3b8;
+  --success: #86efac;
+  --input-bg: #0f172a;
+}
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --muted: #64748b;
+  --primary: #16a34a;
+  --primary-text: #ffffff;
+  --secondary: #e2e8f0;
+  --secondary-text: #0f172a;
+  --entry-border: #cbd5e1;
+  --datetime: #64748b;
+  --empty: #64748b;
+  --hint: #64748b;
+  --success: #15803d;
+  --input-bg: #f1f5f9;
+}
+* { box-sizing: border-box; }
+html, body { background: var(--bg); color: var(--text); min-height: 100vh; margin: 0; }
+body { background: var(--bg); color: var(--text); }
+main { width: min(100%, 620px); margin: auto; padding: max(24px, env(safe-area-inset-top)) 18px 32px; }
+h1 { font-size: 30px; margin: 8px 0 4px; }
+.sub, .muted, .hint { color: var(--muted); margin: 0 0 16px; }
+.panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin: 16px 0; display: none; }
+.panel.active { display: block; }
+label { display: block; font-weight: 650; margin-bottom: 10px; color: var(--text); }
+input, textarea { width: 100%; border-radius: 12px; border: 1px solid var(--border); background: var(--input-bg); color: var(--text); padding: 14px; font: inherit; font-size: 16px; margin: 8px 0 12px; }
+textarea { min-height: 100px; resize: vertical; }
+textarea::placeholder { color: var(--muted); opacity: 0.7; }
+button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font-size: 16px; font-weight: 700; cursor: pointer; }
+.primary { width: 100%; background: var(--primary); color: var(--primary-text); margin-top: 8px; }
+.secondary { background: var(--secondary); color: var(--secondary-text); }
+.danger { background: #7f1d1d; color: white; }
+.entry { padding: 13px 0; border-bottom: 1px solid var(--entry-border); line-height: 1.5; }
+.entry:last-child { border-bottom: 0; }
+.entry input[type="checkbox"] { margin-right: 10px; margin-top: -3px; }
+.time { color: var(--success); font-weight: 750; margin-right: 10px; white-space: nowrap; }
+.datetime { color: var(--datetime); font-size: 13px; margin-right: 12px; }
+.entrytext { overflow-wrap: anywhere; }
+.topline { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.count { color: #cbd5e1; font-size: 14px; }
+.actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#status { font-size: 14px; min-height: 20px; }
+.date-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
+.date-actions input { margin: 8px 0 12px; }
 
-    /* Tabs */
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; background: var(--surface); padding: 6px; border-radius: 14px; border: 1px solid var(--border); }
-    .tab-btn { flex: 1; padding: 10px; font-weight: 700; font-size: 15px; border-radius: 10px; }
-    .tab-btn.active { background: var(--primary); color: var(--primary-text); }
-    .tab-btn:not(.active) { background: transparent; color: var(--text); }
+/* Tabs */
+.tabs { display: flex; gap: 8px; margin-bottom: 16px; background: var(--surface); padding: 6px; border-radius: 14px; border: 1px solid var(--border); }
+.tab-btn { flex: 1; padding: 10px; font-weight: 700; font-size: 15px; border-radius: 10px; }
+.tab-btn.active { background: var(--primary); color: var(--primary-text); }
+.tab-btn:not(.active) { background: transparent; color: var(--text); }
 
-    /* Theme toggle */
-    .theme-toggle { display: flex; justify-content: flex-end; margin-bottom: 12px; }
-    .theme-btn { background: var(--secondary); color: var(--secondary-text); padding: 8px 14px; font-size: 14px; border-radius: 10px; }
+/* Theme toggle */
+.theme-toggle { display: flex; justify-content: flex-end; margin-bottom: 12px; }
+.theme-btn { background: var(--secondary); color: var(--secondary-text); padding: 8px 14px; font-size: 14px; border-radius: 10px; }
 
-    /* Lista realizados con scroll */
-    #lista-realizados { max-height: 420px; overflow-y: auto; padding-right: 6px; }
-    #lista-realizados::-webkit-scrollbar { width: 8px; }
-    #lista-realizados::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+/* Lista realizados con scroll */
+#lista-realizados { max-height: 420px; overflow-y: auto; padding-right: 6px; }
+#lista-realizados::-webkit-scrollbar { width: 8px; }
+#lista-realizados::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
 
-    .entry.realizado { opacity: 0.6; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .contenido { display: flex; align-items: center; gap: 10px; flex: 1; }
-  </style>
+.entry.realizado { opacity: 0.6; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.contenido { display: flex; align-items: center; gap: 10px; flex: 1; }
+</style>
 </head>
 <body>
 <main>
-  <h1>Mi Jornada</h1>
-  <p class="sub" id="today"></p>
+<h1>Mi Jornada</h1>
+<p class="sub" id="today"></p>
 
-  <div class="theme-toggle">
-    <button class="theme-btn" id="tema-toggle" title="Cambiar tema claro/oscuro">🌙/☀️</button>
-  </div>
+<div class="theme-toggle">
+  <button class="theme-btn" id="tema-toggle" title="Cambiar tema claro/oscuro">🌙/☀️</button>
+</div>
 
-  <div class="tabs">
-    <button class="tab-btn active" id="tab-trabajo">Trabajo</button>
-    <button class="tab-btn" id="tab-pedidos">Pedidos</button>
-  </div>
+<div class="tabs">
+  <button class="tab-btn active" id="tab-trabajo">Trabajo</button>
+  <button class="tab-btn" id="tab-pedidos">Pedidos</button>
+</div>
 
-  <!-- PANEL TRABAJO -->
-  <section id="panel-trabajo" class="panel active">
-    <label for="task">¿Qué estás haciendo?</label>
-    <textarea id="task" placeholder="Pulsa aquí y dicta: «Replanteo de puntos de luz en la segunda planta…»"></textarea>
-    <button class="primary" id="save">Guardar actividad</button>
-    <p class="hint">En el iPhone, toca el cuadro de texto y pulsa el micrófono del teclado para dictar. Después pulsa «Guardar actividad».</p>
-  </section>
+<section class="panel" id="loginPanel">
+<strong>Acceso a Mi Jornada</strong>
+<p class="muted">Inicia sesión para acceder a tus actividades y pedidos.</p>
+<form id="loginForm">
+<label for="email">Correo electrónico</label>
+<input id="email" type="email" autocomplete="username" required>
+<label for="password">Contraseña</label>
+<input id="password" type="password" autocomplete="current-password" required>
+<button class="primary" type="submit">Iniciar sesión</button>
+</form>
+<p id="loginStatus" class="hint"></p>
+</section>
 
-  <section id="panel-trabajo-lista" class="panel active">
-    <div class="topline">
-      <strong>Actividades de hoy</strong>
-      <span class="count" id="count">0 registros</span>
-    </div>
-    <div id="entries"><div id="empty">Todavía no has apuntado ninguna actividad.</div></div>
-  </section>
+<div id="app" hidden>
 
-  <section id="panel-trabajo-parte" class="panel active">
-    <strong>Parte del día</strong>
-    <p class="muted">Copia todas las anotaciones para pegarlas en la aplicación de tu empresa.</p>
-    <div class="actions">
-      <button class="secondary" id="copy">Copiar parte</button>
-      <button class="secondary" id="share">Compartir</button>
-    </div>
-    <p class="hint" id="status-trabajo" aria-live="polite"></p>
-  </section>
+<!-- PANEL TRABAJO -->
+<section class="panel" id="panel-trabajo">
+<div class="topline">
+<strong>¿Qué estás haciendo?</strong>
+<button class="secondary" id="logout" type="button">Salir</button>
+</div>
+<textarea id="task" placeholder="Dicta o escribe tu actividad..."></textarea>
+<button class="primary" id="save" type="button">Guardar actividad</button>
+<p class="hint">Puedes dictar con el micrófono del teclado o utilizar Siri.</p>
+</section>
 
-  <!-- PANEL PEDIDOS -->
-  <section id="panel-pedidos-nuevo" class="panel">
-    <label for="pedido">¿Qué quieres pedir?</label>
-    <textarea id="pedido" placeholder="Pulsa aquí y dicta: «Replanteo de puntos de luz en la segunda planta…»"></textarea>
-    <button class="primary" id="guardar-pedido">Guardar pedido pendiente</button>
-    <p class="hint">En el iPhone, toca el cuadro de texto y pulsa el micrófono del teclado para dictar. Después pulsa «Guardar pedido pendiente».</p>
-  </section>
+<section class="panel" id="panel-trabajo-lista">
+<div class="topline">
+<strong>Actividades de hoy</strong>
+<span class="count" id="count">0 registros</span>
+</div>
+<label for="selectedDate" class="muted">Selecciona la jornada:</label>
+<div class="date-actions">
+  <input id="selectedDate" type="date">
+  <button class="secondary" id="todayButton" type="button">Hoy</button>
+</div>
+<div id="entries"></div>
+</section>
 
-  <section id="panel-pedidos-pendientes" class="panel">
-    <div class="topline">
-      <strong>Pedidos pendientes</strong>
-      <span class="count" id="count-pendientes">0 pendientes</span>
-    </div>
-    <div id="lista-pendientes"><div id="empty-pendientes">Aún no hay pedidos pendientes.</div></div>
-    <button class="primary" id="copiar-pedidos" style="margin-top:12px;">Copiar pedidos pendientes y marcar como realizados</button>
-    <p class="success" id="status-pedidos" aria-live="polite"></p>
-  </section>
+<section class="panel" id="panel-trabajo-parte">
+<strong>Parte del día</strong>
+<p class="muted">Copia tus anotaciones para la aplicación de tu empresa.</p>
+<div class="actions">
+<button class="secondary" id="copyParte" type="button">Copiar parte</button>
+<button class="secondary" id="share" type="button">Compartir</button>
+</div>
+</section>
 
-  <section id="panel-pedidos-filtros" class="panel" style="margin-top: 16px;">
-    <div class="topline"><strong>Filtrar pedidos realizados</strong></div>
-    <div class="actions" style="display: flex; flex-direction: column; gap: 10px;">
-      <input type="text" id="search-text" placeholder="Buscar por texto..." class="form-input">
-      <div style="display: flex; gap: 10px;">
-        <input type="date" id="start-date" placeholder="Fecha inicio" class="form-input">
-        <input type="date" id="end-date" placeholder="Fecha fin" class="form-input">
-      </div>
-      <button class="secondary" id="aplicar-filtros">Aplicar filtros</button>
-    </div>
-  </section>
+<!-- PANEL PEDIDOS -->
+<section class="panel" id="panel-pedidos-nuevo">
+<label for="pedido">¿Qué quieres pedir?</label>
+<textarea id="pedido" placeholder="Pulsa aquí y dicta: «Replanteo de puntos de luz en la segunda planta…»"></textarea>
+<button class="primary" id="guardar-pedido">Guardar pedido pendiente</button>
+<p class="hint">En el iPhone, toca el cuadro de texto y pulsa el micrófono del teclado para dictar. Después pulsa «Guardar pedido pendiente».</p>
+</section>
 
-  <section id="panel-pedidos-realizados" class="panel">
-    <div class="topline">
-      <strong>Pedidos realizados</strong>
-      <span class="count" id="count-realizados">0 realizados</span>
-    </div>
-    <div id="lista-realizados"><div id="empty-realizados">No hay pedidos realizados.</div></div>
-  </section>
+<section class="panel" id="panel-pedidos-pendientes">
+<div class="topline">
+<strong>Pedidos pendientes</strong>
+<span class="count" id="count-pendientes">0 pendientes</span>
+</div>
+<div id="lista-pendientes"><div id="empty-pendientes">Aún no hay pedidos pendientes.</div></div>
+<button class="primary" id="copiar-pedidos" style="margin-top:12px;">Copiar pedidos pendientes y marcar como realizados</button>
+<p class="success" id="status-pedidos" aria-live="polite"></p>
+</section>
+
+<section class="panel" id="panel-pedidos-filtros" style="margin-top: 16px;">
+<div class="topline"><strong>Filtrar pedidos realizados</strong></div>
+<div class="actions" style="display: flex; flex-direction: column; gap: 10px;">
+<input type="text" id="search-text" placeholder="Buscar por texto...">
+<div style="display: flex; gap: 10px;">
+<input type="date" id="start-date" placeholder="Fecha inicio">
+<input type="date" id="end-date" placeholder="Fecha fin">
+</div>
+<button class="secondary" id="aplicar-filtros">Aplicar filtros</button>
+</div>
+</section>
+
+<section class="panel" id="panel-pedidos-realizados">
+<div class="topline">
+<strong>Pedidos realizados</strong>
+<span class="count" id="count-realizados">0 realizados</span>
+</div>
+<div id="lista-realizados"><div id="empty-realizados">No hay pedidos realizados.</div></div>
+</section>
+
+</div>
+<p id="status"></p>
 </main>
 
 <p style="font-size:13px; color:var(--muted); text-align:center; margin-top:32px;">
-  Para crear un pedido desde un atajo: usa una URL de este tipo:<br>
-  https://tudominio.com/?pedidos=Tu+pedido+aquí
+Para crear un pedido desde un atajo: usa una URL de este tipo:<br>
+https://tudominio.com/?pedidos=Tu+pedido+aquí
 </p>
 
 <script>
 (() => {
-  const REGISTROS_KEY = "mi-jornada-registros-v1";
-  const PEDIDOS_KEY = "mi-jornada-pedidos-v1";
-  const TEMA_KEY = "mi-jornada-tema";
-  const $ = id => document.getElementById(id);
-  const pad = n => String(n).padStart(2, "0");
-  const now = () => new Date();
-  const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
-  const dateLabel = d => d.toLocaleDateString("es-ES", { weekday:"long", year:"numeric", month:"long", day:"numeric" });
+const URL_SUPABASE = "https://asrgvzijuimctyqwsecf.supabase.co";
+const CLAVE_PUBLICA = "sb_publishable_QIWWwFCpBbdz-eXuoMSooA_6MxMmcRN";
+const db = window.supabase.createClient(URL_SUPABASE, CLAVE_PUBLICA);
 
-  let records = [], pedidos = [];
-  try { records = JSON.parse(localStorage.getItem(REGISTROS_KEY) || "[]"); } catch { records = []; }
-  try { pedidos = JSON.parse(localStorage.getItem(PEDIDOS_KEY) || "[]"); } catch { pedidos = []; }
+const $ = id => document.getElementById(id);
+const pad = n => String(n).padStart(2,"0");
+const now = () => new Date();
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dateLabel = d => d.toLocaleDateString("es-ES",{weekday:"long",year:"numeric",month:"long",day:"numeric"});
 
-  // ---------- TEMA ----------
-  const temaGuardado = localStorage.getItem(TEMA_KEY);
-  document.documentElement.setAttribute("data-theme", temaGuardado || "dark");
+let records = [];
+let pedidos = [];
+let canal = null;
 
-  $("tema-toggle").addEventListener("click", () => {
-    const actual = document.documentElement.getAttribute("data-theme");
-    const nuevo = actual === "dark" ? "light" : "dark";
-    document.documentElement.setAttribute("data-theme", nuevo);
-    localStorage.setItem(TEMA_KEY, nuevo);
-  });
+function formatearFechaHora(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  return `${pad(d.getFullYear())}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
-  $("today").textContent = dateLabel(now());
+function formatearHora(iso){
+  if(!iso) return "";
+  const d = new Date(iso);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
-  // ---------- TRABAJO ----------
-  function persistRegistros() { localStorage.setItem(REGISTROS_KEY, JSON.stringify(records)); }
-  function todayRecords() { return records.filter(r => r.day === dayKey(now())).sort((a,b) => a.timestamp - b.timestamp); }
+function fechaISO(iso){
+  if(!iso) return "";
+  return new Date(iso).toISOString().slice(0,10);
+}
 
-  function renderTrabajo() {
-    const list = todayRecords();
-    $("count").textContent = `${list.length} ${list.length === 1 ? "registro" : "registros"}`;
-    $("entries").innerHTML = "";
-    if (!list.length) {
-      const empty = document.createElement("div"); empty.id = "empty"; empty.textContent = "Todavía no has apuntado ninguna actividad.";
-      $("entries").appendChild(empty); return;
-    }
-    list.forEach(r => {
-      const row = document.createElement("div"); row.className = "entry";
-      const time = document.createElement("span"); time.className = "time"; time.textContent = r.time;
-      const desc = document.createElement("span"); desc.className = "entrytext"; desc.textContent = r.text;
-      row.append(time, desc); $("entries").appendChild(row);
-    });
-  }
+// ---------- TEMA ----------
+const temaGuardado = localStorage.getItem("mi-jornada-tema");
+document.documentElement.setAttribute("data-theme", temaGuardado || "dark");
+$("tema-toggle").addEventListener("click", () => {
+  const actual = document.documentElement.getAttribute("data-theme");
+  const nuevo = actual === "dark" ? "light" : "dark";
+  document.documentElement.setAttribute("data-theme", nuevo);
+  localStorage.setItem("mi-jornada-tema", nuevo);
+});
 
-  function addRegistro(text) {
-    const d = now();
-    records.push({ timestamp: d.getTime(), day: dayKey(d), time: `${pad(d.getHours())}:${pad(d.getMinutes())}`, text });
-    persistRegistros();
-    renderTrabajo();
-  }
+$("today").textContent = dateLabel(now());
 
-  function report() {
-    const list = todayRecords();
-    return `PARTE DE TRABAJO - ${dateLabel(now())}\n\n` +
-      (list.length ? list.map(r => `${r.time} - ${r.text}`).join("\n") : "No hay actividades registradas.");
-  }
+// ---------- SUPABASE: ACTIVIDADES ----------
+function mensaje(texto){ $("status").textContent = texto; }
+function horaActual(d){ return `${pad(d.getHours())}:${pad(d.getMinutes())}`; }
 
-  $("save").addEventListener("click", () => {
-    const text = $("task").value.trim();
-    if (!text) { $("status-trabajo").textContent = "Primero dicta o escribe una actividad."; $("task").focus(); return; }
-    addRegistro(text);
-    $("task").value = "";
-    $("status-trabajo").textContent = "Actividad guardada.";
-    window.scrollTo({top: 0, behavior: "smooth"});
-  });
+async function migrarRegistros(userId){
+ const marca = "mi-jornada-migrado-v1";
+ if(localStorage.getItem(marca)) return;
+ let antiguos = [];
+ try { antiguos = JSON.parse(localStorage.getItem("mi-jornada-registros-v1") || "[]"); }
+ catch(e){ antiguos = []; }
+ if(antiguos.length){
+   const filas = antiguos.map(r => ({
+     user_id:userId,
+     fecha:r.day,
+     hora:r.time,
+     texto:r.text
+   }));
+   const {error} = await db.from("actividades").insert(filas);
+   if(error) throw error;
+ }
+ localStorage.setItem(marca,"si");
+}
 
-  $("copy").addEventListener("click", async () => {
-    try {
-      await navigator.clipboard.writeText(report());
-      $("status-trabajo").textContent = "Parte copiado. Ya puedes pegarlo en la aplicación de tu empresa.";
-    } catch {
-      $("status-trabajo").textContent = "No se pudo copiar automáticamente. Prueba el botón Compartir.";
-    }
-  });
+async function cargarActividades(){
+ const {data,error} = await db.from("actividades")
+   .select("id,fecha,hora,texto,creado_en")
+   .order("creado_en",{ascending:true});
+ if(error){ mensaje("Error al cargar: "+error.message); return; }
+ records = data || [];
+ renderTrabajo();
+}
 
-  $("share").addEventListener("click", async () => {
-    const text = report();
-    if (navigator.share) {
-      try { await navigator.share({ title: "Parte de trabajo", text }); } catch {}
-    } else {
-      $("status-trabajo").textContent = "La opción Compartir no está disponible en este navegador. Usa Copiar parte.";
-    }
-  });
+function registrosSeleccionados(){
+  const valor = $("selectedDate").value;
+  const fecha = valor || dayKey(now());
+  return records
+    .filter(r=>r.fecha===fecha)
+    .sort((a,b)=>a.hora.localeCompare(b.hora));
+}
 
-  // ---------- PEDIDOS ----------
-  function persistPedidos() { localStorage.setItem(PEDIDOS_KEY, JSON.stringify(pedidos)); }
+function renderTrabajo(){
+ const list = registrosSeleccionados();
+ $("count").textContent = `${list.length} ${list.length===1?"registro":"registros"}`;
+ $("entries").innerHTML = "";
+ if(!list.length){
+   $("entries").textContent = "No hay actividades registradas en esta fecha.";
+   return;
+ }
+ list.forEach(r=>{
+   const row = document.createElement("div");
+   row.className = "entry";
+   const time = document.createElement("span");
+   time.className = "time";
+   time.textContent = r.hora.slice(0,5);
+   const desc = document.createElement("span");
+   desc.textContent = r.texto;
+   row.append(time,desc);
+   $("entries").appendChild(row);
+ });
+}
 
-  function addPedido(text) {
-    const id = Date.now() + Math.random().toString(16).slice(2);
-    const d = now();
-    const fechaHora = `${pad(d.getFullYear())}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    pedidos.push({
-      id, text, timestamp: d.getTime(), day: dayKey(d),
-      time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-      fechaHora, status: "pendiente"
-    });
-    persistPedidos();
-    renderPedidos();
-    return true;
-  }
+async function guardarActividad(texto){
+ texto = texto.trim();
+ if(!texto){ mensaje("No hay ninguna actividad para guardar."); return; }
+ const {data:{user}} = await db.auth.getUser();
+ if(!user){ mensaje("Inicia sesión primero."); return; }
+ const d = now();
+ const fila = {
+   user_id:user.id,
+   fecha:dayKey(d),
+   hora:horaActual(d),
+   texto:texto
+ };
+ const {error} = await db.from("actividades").insert(fila);
+ if(error){ mensaje("No se pudo guardar: "+error.message); return; }
+ $("task").value = "";
+ mensaje("Actividad guardada correctamente.");
+ await cargarActividades();
+ activarTiempoReal();
+}
 
-  function togglePedido(id) {
-    const p = pedidos.find(x => x.id === id);
-    if (!p) return;
-    p.status = "realizado";
-    persistPedidos();
-    renderPedidos();
-  }
+function report(){
+ const list = registrosSeleccionados();
+ const valor = $("selectedDate").value || dayKey(now());
+ const fecha = valor.split("-");
+ const fechaBonita = `${fecha[2]}/${fecha[1]}/${fecha[0]}`;
+ return `PARTE DE TRABAJO - ${fechaBonita}\n\n`+
+   (list.length
+     ? list.map(r=>`${r.hora.slice(0,5)} - ${r.texto}`).join("\n")
+     : "No hay actividades registradas.");
+}
 
-  function volverAPedir(id) {
-    const p = pedidos.find(x => x.id === id);
-    if (!p) return;
-    const d = now();
-    const fechaHora = `${pad(d.getFullYear())}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
-    pedidos.push({
-      id: Date.now() + Math.random().toString(16).slice(2),
-      text: p.text, timestamp: d.getTime(), day: dayKey(d),
-      time: `${pad(d.getHours())}:${pad(d.getMinutes())}`,
-      fechaHora, status: "pendiente"
-    });
-    persistPedidos();
-    renderPedidos();
-  }
+function activarTiempoReal(){
+  if(canal) db.removeChannel(canal);
+  canal = db.channel("cambios-actividades")
+    .on(
+      "postgres_changes",
+      { event: "*", schema: "public", table: "actividades" },
+      () => cargarActividades()
+    )
+    .subscribe();
+}
 
-  function filtrarRealizados() {
-    const textoBusqueda = $("search-text").value.trim().toLowerCase();
-    const fechaInicio = $("start-date").value;
-    const fechaFin = $("end-date").value;
-    let realizados = pedidos.filter(p => p.status === "realizado");
-    if (textoBusqueda) {
-      realizados = realizados.filter(p => p.text.toLowerCase().includes(textoBusqueda));
-    }
-    if (fechaInicio) {
-      realizados = realizados.filter(p => p.fechaHora.startsWith(fechaInicio));
-    }
-    if (fechaFin) {
-      realizados = realizados.filter(p => p.fechaHora.startsWith(fechaFin));
-    }
-    return realizados;
-  }
+async function iniciarSesion(email,password){
+ $("loginStatus").textContent = "Conectando...";
+ const {data,error} = await db.auth.signInWithPassword({email,password});
+ if(error){ $("loginStatus").textContent = "Error: "+error.message; return; }
+ await preparar(data.user);
+}
 
-  function renderPedidos() {
-    const pendientes = pedidos.filter(p => p.status === "pendiente");
-    const realizadosFiltrados = filtrarRealizados();
-    const realizados = pedidos.filter(p => p.status === "realizado");
+async function preparar(user){
+ $("loginPanel").hidden = true;
+ $("app").hidden = false;
+ $("selectedDate").value = dayKey(now());
+ try{
+   await migrarRegistros(user.id);
+   await cargarActividades();
+   await cargarPedidos();
+   activarTiempoReal();
+   await procesarDictadoURL();
+ }catch(e){
+   mensaje("Error de sincronización: "+e.message);
+ }
+}
 
-    $("count-pendientes").textContent = `${pendientes.length} ${pendientes.length===1?"pendiente":"pendientes"}`;
-    $("count-realizados").textContent = `${realizados.length} ${realizados.length===1?"realizado":"realizados"}`;
+$("loginForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ await iniciarSesion($("email").value.trim(),$("password").value);
+});
 
-    const contPendientes = $("lista-pendientes");
-    const contRealizados = $("lista-realizados");
-    contPendientes.innerHTML = "";
-    contRealizados.innerHTML = "";
+$("save").addEventListener("click",()=>guardarActividad($("task").value));
 
-    if (!pendientes.length) {
-      contPendientes.innerHTML = '<div id="empty-pendientes">Aún no hay pedidos pendientes.</div>';
-    } else {
-      pendientes.forEach(p => {
-        const div = document.createElement("div"); div.className = "entry";
-        const time = document.createElement("span"); time.className = "datetime"; time.textContent = p.time;
-        const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = false;
-        chk.onchange = () => togglePedido(p.id);
-        const desc = document.createElement("span"); desc.className = "entrytext"; desc.textContent = p.text;
-        div.append(chk, time, desc);
-        contPendientes.appendChild(div);
-      });
-    }
+$("logout").addEventListener("click",async()=>{
+ await db.auth.signOut();
+ $("app").hidden = true;
+ $("loginPanel").hidden = false;
+ mensaje("Sesión cerrada.");
+});
 
-    const hayFiltros = !!$("search-text").value.trim() || !!$("start-date").value || !!$("end-date").value;
-    const aMostrar = hayFiltros ? realizadosFiltrados : realizadosFiltrados.slice(-10);
+$("copyParte").addEventListener("click",async()=>{
+ try{
+   await navigator.clipboard.writeText(report());
+   mensaje("Parte copiado. Ya puedes pegarlo.");
+ }catch(e){ mensaje("No se pudo copiar. Prueba Compartir."); }
+});
 
-    if (!aMostrar.length) {
-      contRealizados.innerHTML = '<div id="empty-realizados">No hay pedidos realizados que coincidan con los filtros.</div>';
-    } else {
-      aMostrar.forEach(p => {
-        const div = document.createElement("div");
-        div.className = "entry realizado";
-        const contenido = document.createElement("div"); contenido.className = "contenido";
-        const time = document.createElement("span"); time.className = "datetime"; time.textContent = p.fechaHora;
-        const desc = document.createElement("span"); desc.className = "entrytext"; desc.textContent = p.text;
-        const btnVolver = document.createElement("button");
-        btnVolver.className = "secondary";
-        btnVolver.textContent = "Volver a pedir";
-        btnVolver.style.padding = "6px 10px";
-        btnVolver.style.fontSize = "14px";
-        btnVolver.onclick = () => volverAPedir(p.id);
-        contenido.append(time, desc);
-        div.append(contenido, btnVolver);
-        contRealizados.appendChild(div);
-      });
-    }
-  }
+$("share").addEventListener("click",async()=>{
+ if(navigator.share){
+   try{ await navigator.share({title:"Parte de trabajo",text:report()}); }catch(e){}
+ }else{ mensaje("Compartir no está disponible en este navegador."); }
+});
 
-  function copyPendientes() {
-    const pendientes = pedidos.filter(p => p.status === "pendiente");
-    if (!pendientes.length) {
-      $("status-pedidos").textContent = "No hay pedidos pendientes para copiar.";
-      return;
-    }
-    const texto = pendientes.map(p => `[${p.time}] ${p.text}`).join("\n");
-    navigator.clipboard.writeText(texto).then(() => {
-      pendientes.forEach(p => p.status = "realizado");
-      persistPedidos();
-      renderPedidos();
-      $("status-pedidos").textContent = `✓ ${pendientes.length} pedidos copiados y marcados como realizados.`;
-      window.scrollTo({top: 0, behavior: "smooth"});
-    }).catch(() => {
-      $("status-pedidos").textContent = "⚠ No se pudo copiar al portapapeles.";
-    });
-  }
+db.auth.getSession().then(async({data,error})=>{
+ if(error){ mensaje(error.message); return; }
+ if(data.session) await preparar(data.session.user);
+});
 
-  $("guardar-pedido").addEventListener("click", () => {
-    const text = $("pedido").value.trim();
-    if (!text) { $("status-pedidos").textContent = "Primero dicta o escribe un pedido."; $("pedido").focus(); return; }
-    if (addPedido(text)) {
-      $("pedido").value = "";
-      renderPedidos();
-      $("status-pedidos").textContent = "✓ Pedido pendiente guardado.";
-    }
-  });
+db.auth.onAuthStateChange((event,session)=>{
+ if(event==="SIGNED_IN" && session && $("app").hidden){
+   preparar(session.user);
+ }
+});
 
-  $("copiar-pedidos").addEventListener("click", copyPendientes);
-  $("search-text").addEventListener("input", renderPedidos);
-  $("start-date").addEventListener("change", renderPedidos);
-  $("end-date").addEventListener("change", renderPedidos);
+document.addEventListener("visibilitychange",()=>{
+ if(!document.hidden && !$("app").hidden){ cargarActividades(); cargarPedidos(); }
+});
 
-  // ---------- PESTAÑAS ----------
-  function showTrabajo() {
-    $("tab-trabajo").classList.add("active");
-    $("tab-pedidos").classList.remove("active");
-    $("panel-trabajo").classList.add("active");
-    $("panel-trabajo-lista").classList.add("active");
-    $("panel-trabajo-parte").classList.add("active");
-    $("panel-pedidos-nuevo").classList.remove("active");
-    $("panel-pedidos-pendientes").classList.remove("active");
-    $("panel-pedidos-filtros").classList.remove("active");
-    $("panel-pedidos-realizados").classList.remove("active");
-    renderTrabajo();
-  }
+setInterval(()=>{
+ if(!document.hidden && !$("app").hidden){ cargarActividades(); cargarPedidos(); }
+},10000);
 
-  function showPedidos() {
-    $("tab-trabajo").classList.remove("active");
-    $("tab-pedidos").classList.add("active");
-    $("panel-trabajo").classList.remove("active");
-    $("panel-trabajo-lista").classList.remove("active");
-    $("panel-trabajo-parte").classList.remove("active");
-    $("panel-pedidos-nuevo").classList.add("active");
-    $("panel-pedidos-pendientes").classList.add("active");
-    $("panel-pedidos-filtros").classList.add("active");
-    $("panel-pedidos-realizados").classList.add("active");
-    renderPedidos();
-  }
-
-  $("tab-trabajo").addEventListener("click", showTrabajo);
-  $("tab-pedidos").addEventListener("click", showPedidos);
-
-  // ---------- URL PARAMS (atajos Siri / iOS) ----------
-  const urlParams = new URLSearchParams(window.location.search);
-  const actividad = urlParams.get("actividad");
-  const pedidosParam = urlParams.get("pedidos");
-
-  if (pedidosParam && pedidosParam.trim()) {
-    showPedidos();
-    addPedido(pedidosParam.trim());
-    window.history.replaceState({}, "", window.location.pathname);
-    $("status-pedidos").textContent = "✓ Pedido recibido desde atajo.";
-  } else if (actividad && actividad.trim()) {
-    showTrabajo();
-    addRegistro(actividad.trim());
-    window.history.replaceState({}, "", window.location.pathname);
-  }
-
-  // ---------- postMessage ----------
-  window.addEventListener("message", e => {
-    if (e.data?.type === "nuevo-pedido" && typeof e.data.text === "string") {
-      showPedidos();
-      addPedido(e.data.text);
-      $("status-pedidos").textContent = "✓ Pedido recibido.";
-    }
-  });
-
+$("selectedDate").addEventListener("change",renderTrabajo);
+$("todayButton").addEventListener("click",()=>{
+  $("selectedDate").value = dayKey(now());
   renderTrabajo();
+});
 
-  // ---------- SERVICE WORKER ----------
-  if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("./sw.js").catch(()=>{});
+// ---------- SUPABASE: PEDIDOS ----------
+async function cargarPedidos(){
+  const {data:{user}} = await db.auth.getUser();
+  if(!user){ pedidos = []; renderPedidos(); return; }
+  const {data, error} = await db.from("pedidos")
+    .select("*")
+    .order("fecha_hora", {ascending: true});
+  if(error){ console.error("Error cargando pedidos:", error); return; }
+  pedidos = data || [];
+  renderPedidos();
+}
+
+async function addPedidoSupabase(texto){
+  texto = texto.trim();
+  if(!texto){ $("status-pedidos").textContent = "Primero dicta o escribe un pedido."; return false; }
+  const {data:{user}} = await db.auth.getUser();
+  if(!user){ $("status-pedidos").textContent = "Inicia sesión primero."; return false; }
+  const {error} = await db.from("pedidos").insert({
+    user_id: user.id,
+    texto: texto,
+    fecha_hora: now().toISOString(),
+    status: "pendiente"
+  });
+  if(error){ $("status-pedidos").textContent = "No se pudo guardar: "+error.message; return false; }
+  await cargarPedidos();
+  $("status-pedidos").textContent = "✓ Pedido pendiente guardado.";
+  return true;
+}
+
+async function togglePedidoSupabase(id){
+  const {error} = await db.from("pedidos").update({status: "realizado"}).eq("id", id);
+  if(error){ console.error(error); return; }
+  await cargarPedidos();
+}
+
+async function volverAPedirSupabase(id){
+  const p = pedidos.find(x => x.id === id);
+  if(!p) return;
+  const {data:{user}} = await db.auth.getUser();
+  if(!user) return;
+  const {error} = await db.from("pedidos").insert({
+    user_id: user.id,
+    texto: p.texto,
+    fecha_hora: now().toISOString(),
+    status: "pendiente"
+  });
+  if(error){ console.error(error); return; }
+  await cargarPedidos();
+}
+
+async function copyPendientesSupabase(){
+  const pendientes = pedidos.filter(p => p.status === "pendiente");
+  if(!pendientes.length){
+    $("status-pedidos").textContent = "No hay pedidos pendientes para copiar.";
+    return;
+  }
+  const texto = pendientes.map(p => `[${formatearHora(p.fecha_hora)}] ${p.texto}`).join("\n");
+  try {
+    await navigator.clipboard.writeText(texto);
+    for(const p of pendientes){
+      await db.from("pedidos").update({status: "realizado"}).eq("id", p.id);
+    }
+    await cargarPedidos();
+    $("status-pedidos").textContent = `✓ ${pendientes.length} pedidos copiados y marcados como realizados.`;
+    window.scrollTo({top: 0, behavior: "smooth"});
+  } catch(e){
+    $("status-pedidos").textContent = "⚠ No se pudo copiar al portapapeles.";
+  }
+}
+
+function filtrarPedidos(){
+  const textoBusqueda = $("search-text").value.trim().toLowerCase();
+  const fechaInicio = $("start-date").value;
+  const fechaFin = $("end-date").value;
+  let lista = pedidos.filter(p => p.status === "realizado");
+  if(textoBusqueda){
+    lista = lista.filter(p => p.texto.toLowerCase().includes(textoBusqueda));
+  }
+  if(fechaInicio){
+    lista = lista.filter(p => fechaISO(p.fecha_hora) === fechaInicio);
+  }
+  if(fechaFin){
+    lista = lista.filter(p => fechaISO(p.fecha_hora) === fechaFin);
+  }
+  return lista;
+}
+
+function renderPedidos(){
+  const pendientes = pedidos.filter(p => p.status === "pendiente");
+  const realizadosFiltrados = filtrarPedidos();
+  const realizados = pedidos.filter(p => p.status === "realizado");
+
+  $("count-pendientes").textContent = `${pendientes.length} ${pendientes.length===1?"pendiente":"pendientes"}`;
+  $("count-realizados").textContent = `${realizados.length} ${realizados.length===1?"realizado":"realizados"}`;
+
+  const contPendientes = $("lista-pendientes");
+  const contRealizados = $("lista-realizados");
+  contPendientes.innerHTML = "";
+  contRealizados.innerHTML = "";
+
+  if(!pendientes.length){
+    contPendientes.innerHTML = '<div id="empty-pendientes">Aún no hay pedidos pendientes.</div>';
+  } else {
+    pendientes.forEach(p => {
+      const div = document.createElement("div"); div.className = "entry";
+      const time = document.createElement("span"); time.className = "datetime"; time.textContent = formatearHora(p.fecha_hora);
+      const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = false;
+      chk.onchange = () => togglePedidoSupabase(p.id);
+      const desc = document.createElement("span"); desc.className = "entrytext"; desc.textContent = p.texto;
+      div.append(chk, time, desc);
+      contPendientes.appendChild(div);
     });
   }
+
+  const hayFiltros = !!$("search-text").value.trim() || !!$("start-date").value || !!$("end-date").value;
+  const aMostrar = hayFiltros ? realizadosFiltrados : realizadosFiltrados.slice(-10);
+
+  if(!aMostrar.length){
+    contRealizados.innerHTML = '<div id="empty-realizados">No hay pedidos realizados que coincidan con los filtros.</div>';
+  } else {
+    aMostrar.forEach(p => {
+      const div = document.createElement("div");
+      div.className = "entry realizado";
+      const contenido = document.createElement("div"); contenido.className = "contenido";
+      const time = document.createElement("span"); time.className = "datetime"; time.textContent = formatearFechaHora(p.fecha_hora);
+      const desc = document.createElement("span"); desc.className = "entrytext"; desc.textContent = p.texto;
+      const btnVolver = document.createElement("button");
+      btnVolver.className = "secondary";
+      btnVolver.textContent = "Volver a pedir";
+      btnVolver.style.padding = "6px 10px";
+      btnVolver.style.fontSize = "14px";
+      btnVolver.onclick = () => volverAPedirSupabase(p.id);
+      contenido.append(time, desc);
+      div.append(contenido, btnVolver);
+      contRealizados.appendChild(div);
+    });
+  }
+}
+
+$("guardar-pedido").addEventListener("click", () => addPedidoSupabase($("pedido").value));
+
+$("copiar-pedidos").addEventListener("click", copyPendientesSupabase);
+$("search-text").addEventListener("input", renderPedidos);
+$("start-date").addEventListener("change", renderPedidos);
+$("end-date").addEventListener("change", renderPedidos);
+
+// ---------- PESTAÑAS ----------
+function showTrabajo(){
+  $("tab-trabajo").classList.add("active");
+  $("tab-pedidos").classList.remove("active");
+  $("panel-trabajo").classList.add("active");
+  $("panel-trabajo-lista").classList.add("active");
+  $("panel-trabajo-parte").classList.add("active");
+  $("panel-pedidos-nuevo").classList.remove("active");
+  $("panel-pedidos-pendientes").classList.remove("active");
+  $("panel-pedidos-filtros").classList.remove("active");
+  $("panel-pedidos-realizados").classList.remove("active");
+  renderTrabajo();
+}
+
+function showPedidos(){
+  $("tab-trabajo").classList.remove("active");
+  $("tab-pedidos").classList.add("active");
+  $("panel-trabajo").classList.remove("active");
+  $("panel-trabajo-lista").classList.remove("active");
+  $("panel-trabajo-parte").classList.remove("active");
+  $("panel-pedidos-nuevo").classList.add("active");
+  $("panel-pedidos-pendientes").classList.add("active");
+  $("panel-pedidos-filtros").classList.add("active");
+  $("panel-pedidos-realizados").classList.add("active");
+  renderPedidos();
+}
+
+$("tab-trabajo").addEventListener("click", showTrabajo);
+$("tab-pedidos").addEventListener("click", showPedidos);
+
+// ---------- URL PARAMS ----------
+async function procesarDictadoURL(){
+  const params = new URLSearchParams(location.search);
+  const actividad = params.get("actividad");
+  const pedidosParam = params.get("pedidos");
+
+  if(pedidosParam && pedidosParam.trim()){
+    showPedidos();
+    await addPedidoSupabase(pedidosParam.trim());
+    history.replaceState({}, "", location.pathname);
+    $("status-pedidos").textContent = "✓ Pedido recibido desde atajo.";
+  } else if(actividad && actividad.trim()){
+    showTrabajo();
+    await guardarActividad(actividad.trim());
+    history.replaceState({}, "", location.pathname);
+  }
+}
+
+window.addEventListener("message", e => {
+  if(e.data?.type === "nuevo-pedido" && typeof e.data.text === "string"){
+    showPedidos();
+    addPedidoSupabase(e.data.text);
+    $("status-pedidos").textContent = "✓ Pedido recibido.";
+  }
+});
+
+renderTrabajo();
+
+// ---------- SERVICE WORKER ----------
+if("serviceWorker" in navigator && location.protocol.startsWith("http")){
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(()=>{});
+  });
+}
 })();
 </script>
 </body>
