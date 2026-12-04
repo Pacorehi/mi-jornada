@@ -91,6 +91,10 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 .theme-btn { background: var(--secondary); color: var(--secondary-text); padding: 8px 14px; font-size: 14px; border-radius: 10px; }
 
 /* Lista realizados con scroll */
+.date-range { display: flex; gap: 10px; }
+@media (max-width: 600px) {
+  .date-range { flex-direction: column; gap: 8px; }
+}
 #lista-realizados { max-height: 420px; overflow-y: auto; padding-right: 6px; }
 #lista-realizados::-webkit-scrollbar { width: 8px; }
 #lista-realizados::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
@@ -114,7 +118,7 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
   <button class="tab-btn" id="tab-pedidos">Pedidos</button>
 </div>
 
-<section class="panel" id="loginPanel">
+<section class="panel active" id="loginPanel">
 <strong>Acceso a Mi Jornada</strong>
 <p class="muted">Inicia sesión para acceder a tus actividades y pedidos.</p>
 <form id="loginForm">
@@ -184,14 +188,14 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 <div class="topline"><strong>Filtrar pedidos realizados</strong></div>
 <div class="actions" style="display: flex; flex-direction: column; gap: 10px;">
 <input type="text" id="search-text" placeholder="Buscar por texto...">
-<div style="display: flex; gap: 10px;">
-  <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+<div class="date-range">
+  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;">
     <label style="font-size:12px; color:var(--muted); margin:0;">Desde fecha</label>
-    <input type="date" id="start-date">
+    <input type="date" id="start-date" style="width:100%; box-sizing:border-box;">
   </div>
-  <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+  <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;">
     <label style="font-size:12px; color:var(--muted); margin:0;">Hasta fecha</label>
-    <input type="date" id="end-date">
+    <input type="date" id="end-date" style="width:100%; box-sizing:border-box;">
   </div>
 </div>
 <button class="secondary" id="aplicar-filtros">Aplicar filtros</button>
@@ -376,9 +380,10 @@ async function iniciarSesion(email,password){
 }
 
 async function preparar(user){
- $("loginPanel").hidden = true;
+ $("loginPanel").classList.remove("active");
  $("app").hidden = false;
  $("selectedDate").value = dayKey(now());
+ showTrabajo(); // Activar la pestaña por defecto para que se vean los paneles
  try{
    await migrarRegistros(user.id);
    await cargarActividades();
