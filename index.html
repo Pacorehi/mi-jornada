@@ -63,10 +63,14 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 .danger { background: #7f1d1d; color: white; }
 .entry { padding: 13px 0; border-bottom: 1px solid var(--entry-border); line-height: 1.5; }
 .entry:last-child { border-bottom: 0; }
-.entry input[type="checkbox"] { margin-right: 10px; margin-top: -3px; }
+.entry input[type="checkbox"] { margin-right: 10px; margin-top: -3px; width: 18px; height: 18px; }
+@media (max-width: 600px){
+  .entry input[type="checkbox"] { width: 16px; height: 16px; margin-top: -2px; }
+}
 .time { color: var(--success); font-weight: 750; margin-right: 10px; white-space: nowrap; }
 .datetime { color: var(--datetime); font-size: 13px; margin-right: 12px; }
 .entrytext { overflow-wrap: anywhere; }
+.fila-texto { font-size: 16px; }
 .topline { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
 .count { color: #cbd5e1; font-size: 14px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -92,6 +96,7 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 
 .entry.realizado { opacity: 0.6; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .contenido { display: flex; align-items: center; gap: 10px; flex: 1; }
+.fila-alt { background: rgba(255,255,255,0.04); }
 </style>
 </head>
 <body>
@@ -159,7 +164,7 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 <!-- PANEL PEDIDOS -->
 <section class="panel" id="panel-pedidos-nuevo">
 <label for="pedido">¿Qué quieres pedir?</label>
-<textarea id="pedido" placeholder="Pulsa aquí y dicta: «Replanteo de puntos de luz en la segunda planta…»"></textarea>
+<textarea id="pedido" placeholder="Pulsa aquí y dicta tu pedido"></textarea>
 <button class="primary" id="guardar-pedido">Guardar pedido pendiente</button>
 <p class="hint">En el iPhone, toca el cuadro de texto y pulsa el micrófono del teclado para dictar. Después pulsa «Guardar pedido pendiente».</p>
 </section>
@@ -179,8 +184,14 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 <div class="actions" style="display: flex; flex-direction: column; gap: 10px;">
 <input type="text" id="search-text" placeholder="Buscar por texto...">
 <div style="display: flex; gap: 10px;">
-<input type="date" id="start-date" placeholder="Fecha inicio">
-<input type="date" id="end-date" placeholder="Fecha fin">
+  <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+    <label style="font-size:12px; color:var(--muted); margin:0;">Desde fecha</label>
+    <input type="date" id="start-date">
+  </div>
+  <div style="flex:1; display:flex; flex-direction:column; gap:4px;">
+    <label style="font-size:12px; color:var(--muted); margin:0;">Hasta fecha</label>
+    <input type="date" id="end-date">
+  </div>
 </div>
 <button class="secondary" id="aplicar-filtros">Aplicar filtros</button>
 </div>
@@ -223,7 +234,7 @@ let urlProcesada = false;
 function formatearFechaHora(iso){
   if(!iso) return "";
   const d = new Date(iso);
-  return `${pad(d.getFullYear())}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
 }
 
 function formatearHora(iso){
@@ -233,6 +244,10 @@ function formatearHora(iso){
 }
 
 function fechaISO(iso){
+  if(!iso) return "";
+  return new Date(iso).toISOString().slice(0,10);
+}
+function fechaComparable(iso){
   if(!iso) return "";
   return new Date(iso).toISOString().slice(0,10);
 }
@@ -297,9 +312,9 @@ function renderTrabajo(){
    $("entries").textContent = "No hay actividades registradas en esta fecha.";
    return;
  }
- list.forEach(r=>{
+ list.forEach((r,i)=>{
    const row = document.createElement("div");
-   row.className = "entry";
+   row.className = "entry" + (i % 2 === 1 ? " fila-alt" : "");
    const time = document.createElement("span");
    time.className = "time";
    time.textContent = r.hora.slice(0,5);
@@ -450,6 +465,7 @@ async function addPedidoSupabase(texto){
     status: "pendiente"
   });
   if(error){ $("status-pedidos").textContent = "No se pudo guardar: "+error.message; return false; }
+  $("pedido").value = "";
   await cargarPedidos();
   $("status-pedidos").textContent = "✓ Pedido pendiente guardado.";
   return true;
@@ -505,10 +521,10 @@ function filtrarPedidos(){
     lista = lista.filter(p => p.texto.toLowerCase().includes(textoBusqueda));
   }
   if(fechaInicio){
-    lista = lista.filter(p => fechaISO(p.fecha_hora) === fechaInicio);
+    lista = lista.filter(p => fechaComparable(p.fecha_hora) >= fechaInicio);
   }
   if(fechaFin){
-    lista = lista.filter(p => fechaISO(p.fecha_hora) === fechaFin);
+    lista = lista.filter(p => fechaComparable(p.fecha_hora) <= fechaFin);
   }
   return lista;
 }
@@ -529,8 +545,8 @@ function renderPedidos(){
   if(!pendientes.length){
     contPendientes.innerHTML = '<div id="empty-pendientes">Aún no hay pedidos pendientes.</div>';
   } else {
-    pendientes.forEach(p => {
-      const div = document.createElement("div"); div.className = "entry";
+    pendientes.forEach((p,i) => {
+      const div = document.createElement("div"); div.className = "entry" + (i % 2 === 1 ? " fila-alt" : "");
       const time = document.createElement("span"); time.className = "datetime"; time.textContent = formatearHora(p.fecha_hora);
       const chk = document.createElement("input"); chk.type = "checkbox"; chk.checked = false;
       chk.onchange = () => togglePedidoSupabase(p.id);
@@ -546,9 +562,9 @@ function renderPedidos(){
   if(!aMostrar.length){
     contRealizados.innerHTML = '<div id="empty-realizados">No hay pedidos realizados que coincidan con los filtros.</div>';
   } else {
-    aMostrar.forEach(p => {
+    aMostrar.forEach((p,i) => {
       const div = document.createElement("div");
-      div.className = "entry realizado";
+      div.className = "entry realizado" + (i % 2 === 1 ? " fila-alt" : "");
       const contenido = document.createElement("div"); contenido.className = "contenido";
       const time = document.createElement("span"); time.className = "datetime"; time.textContent = formatearFechaHora(p.fecha_hora);
       const desc = document.createElement("span"); desc.className = "entrytext"; desc.textContent = p.texto;
