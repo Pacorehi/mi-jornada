@@ -191,11 +191,11 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 <div class="date-range">
   <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;">
     <label style="font-size:12px; color:var(--muted); margin:0;">Desde fecha</label>
-    <input type="date" id="start-date" style="width:100%; box-sizing:border-box;">
+    <input type="date" id="start-date" style="width:80%; box-sizing:border-box;">
   </div>
   <div style="flex:1; min-width:0; display:flex; flex-direction:column; gap:4px;">
     <label style="font-size:12px; color:var(--muted); margin:0;">Hasta fecha</label>
-    <input type="date" id="end-date" style="width:100%; box-sizing:border-box;">
+    <input type="date" id="end-date" style="width:80%; box-sizing:border-box;">
   </div>
 </div>
 <button class="secondary" id="aplicar-filtros">Aplicar filtros</button>
@@ -636,6 +636,9 @@ async function procesarDictadoURL(){
     return;
   }
 
+  // Marcar como procesada AL INICIO para evitar race conditions (duplicados)
+  urlProcesada = true;
+
   try {
     if(pedidosParam && pedidosParam.trim()){
       showPedidos();
@@ -646,13 +649,13 @@ async function procesarDictadoURL(){
       await guardarActividad(actividad.trim());
     }
   } catch(e){
+    // Si falla, desmarcar para permitir reintento
+    urlProcesada = false;
     console.error("Error procesando URL:", e);
     return;
   }
 
-  // Solo marcar como procesada DESPUÉS de insertar correctamente
   history.replaceState({}, "", location.pathname);
-  urlProcesada = true;
 }
 
 window.addEventListener("message", e => {
