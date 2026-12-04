@@ -71,8 +71,9 @@ button { border: 0; border-radius: 13px; padding: 15px 16px; font: inherit; font
 .count { color: #cbd5e1; font-size: 14px; }
 .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 #status { font-size: 14px; min-height: 20px; }
-.date-actions { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
-.date-actions input { margin: 8px 0 12px; }
+.date-actions { display: flex; flex-direction: column; gap: 8px; align-items: stretch; }
+.date-actions input { margin: 8px 0 4px; width: 100%; }
+.date-actions button { width: auto; padding: 12px 16px; font-size: 15px; }
 
 /* Tabs */
 .tabs { display: flex; gap: 8px; margin-bottom: 16px; background: var(--surface); padding: 6px; border-radius: 14px; border: 1px solid var(--border); }
@@ -217,6 +218,7 @@ const dateLabel = d => d.toLocaleDateString("es-ES",{weekday:"long",year:"numeri
 let records = [];
 let pedidos = [];
 let canal = null;
+let urlProcesada = false;
 
 function formatearFechaHora(iso){
   if(!iso) return "";
@@ -602,19 +604,22 @@ $("tab-pedidos").addEventListener("click", showPedidos);
 
 // ---------- URL PARAMS ----------
 async function procesarDictadoURL(){
+  if(urlProcesada) return;
   const params = new URLSearchParams(location.search);
   const actividad = params.get("actividad");
   const pedidosParam = params.get("pedidos");
 
+  // Limpiar la URL primero para evitar reprocesos si se recarga
+  history.replaceState({}, "", location.pathname);
+  urlProcesada = true;
+
   if(pedidosParam && pedidosParam.trim()){
     showPedidos();
     await addPedidoSupabase(pedidosParam.trim());
-    history.replaceState({}, "", location.pathname);
     $("status-pedidos").textContent = "✓ Pedido recibido desde atajo.";
   } else if(actividad && actividad.trim()){
     showTrabajo();
     await guardarActividad(actividad.trim());
-    history.replaceState({}, "", location.pathname);
   }
 }
 
